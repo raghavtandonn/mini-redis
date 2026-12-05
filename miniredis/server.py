@@ -1,5 +1,8 @@
 import asyncio
-from miniredis.protocol import read_command, simple_string, error
+from miniredis.protocol import read_command, simple_string, error, bulk_string
+from miniredis.store import Store
+
+store = Store()
 
 async def handle_client(reader, writer):
     addr = writer.get_extra_info("peername")
@@ -11,8 +14,15 @@ async def handle_client(reader, writer):
             except asyncio.IncompleteReadError:
                 break  # client disconnected
             print(f"Command: {command}")
-            if command[0].upper() == "PING":
-                writer.write(simple_string("PONG"))
+            name = command[0].upper()
+            if name == "PING":
+                writer.write(smple_string("PONG"))
+            elif name == "SET":
+                store.set(command[1], command[2])
+                writer.write(simple_string("OK"))
+            elif name == "GET":
+                writer.write(bulk_string(store.get(command[1])))
+
             else:
                 writer.write(error(f"ERR unknown command '{command[0]}'"))
             await writer.drain()
