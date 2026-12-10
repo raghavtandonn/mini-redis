@@ -16,7 +16,7 @@ async def handle_client(reader, writer):
             print(f"Command: {command}")
             name = command[0].upper()
             if name == "PING":
-                writer.write(smple_string("PONG"))
+                writer.write(simple_string("PONG"))
             elif name == "SET":
                 store.set(command[1], command[2])
                 writer.write(simple_string("OK"))
@@ -24,6 +24,9 @@ async def handle_client(reader, writer):
                 writer.write(bulk_string(store.get(command[1])))
             elif name == "EXPIRE":
                 result = store.expire(command[1], int(command[2]))
+                writer.write(integer(result))
+            elif name == "TTL":
+                result = store.ttl(command[1])
                 writer.write(integer(result))
             else:
                 writer.write(error(f"ERR unknown command '{command[0]}'"))

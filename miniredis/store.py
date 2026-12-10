@@ -14,6 +14,13 @@ class Store:
         self._expiry[key] = time.time() + seconds
         return 1
 
+    def ttl(self, key):
+        if self.get(key) is None:
+            return -2
+        if key not in self._expiry:
+            return -1
+        return int(self._expiry[key] - time.time())
+
     def get(self, key):
         # return the value for this key
         # if the key doesn't exist, return None
